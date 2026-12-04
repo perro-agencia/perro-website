@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer"
 import { AnimateInView } from "@/components/AnimateInView"
 import { Chip } from "@/components/ui/Chip"
 import { LandingContactForm } from "@/components/landing/LandingContactForm"
+import { GooglePartnerBadge } from "@/components/ui/GooglePartnerBadge"
 import { FloatingLogos, type FloatingLogo } from "@/components/landing/FloatingLogos"
 import { ClientsSection } from "@/components/sections/ClientsSection"
 import { JsonLd } from "@/components/JsonLd"
@@ -167,6 +168,10 @@ export default function PerformanceAdsPage() {
                   <Chip key={chip} variant="outline">{chip}</Chip>
                 ))}
               </div>
+            </AnimateInView>
+
+            <AnimateInView delay={0.3}>
+              <GooglePartnerBadge className="mb-12 lg:mt-12 lg:mb-0" />
             </AnimateInView>
           </div>
 

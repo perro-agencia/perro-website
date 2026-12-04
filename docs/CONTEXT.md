@@ -2,7 +2,7 @@
 
 ## 1. Estado actual del proyecto
 
-**Última actualización:** 2026-11-24
+**Última actualización:** 2026-12-04
 
 ### Features completadas
 - Homepage sections rediseñadas completamente (Hero, Clients, Services, Strategy, Portfolio, Team, ContactSection)
@@ -68,6 +68,8 @@
 - **Imágenes y code blocks en Portable Text**: `components/common/portableTextComponents.tsx` define cómo renderizarlos. Se usa en blog (`PostBody`) y portfolio (descripción y secciones). Las imágenes de `blockContent` tienen campo `alt`.
 - **Relevamiento SEO de páginas estáticas aplicado (2026-11-03)**: un solo H1 por página, jerarquía sin saltos, un solo `<main>`, palabras con espacios reales en los títulos animados, alts corregidos, `sizes` en imágenes, `next/image` en `/performance-ads`, `aria-label` en formularios, titles y descriptions propios, proyectos en el sitemap y schemas `WebSite`, `Service` y `BreadcrumbList`.
 - **Evento `generate_lead` para GTM**: `lib/analytics.ts` (`trackLead()`) hace `dataLayer.push({ event: "generate_lead", form_location })` cuando `/api/contact` responde OK. Se llama desde `ContactForm` y `LandingContactForm`.
+- **Insignia de Google Partners**: `components/ui/GooglePartnerBadge.tsx` (link a la ficha de partner + SVG oficial desde `www.gstatic.com`, agregado a `img-src` de la CSP). Se muestra en el Footer, debajo del contacto, y en `/performance-ads` al lado del formulario.
+- **robots.txt estático**: `public/robots.txt` reemplaza a `app/robots.ts`. Permite todo el sitio a buscadores y bots de IA (con comentarios por proveedor) y declara el sitemap.
 - **CSP ampliada para Google Ads / GA4 / GTM**: `next.config.ts` permite `*.googletagmanager.com`, `*.google-analytics.com`, `analytics.google.com` y `*.analytics.google.com`, `googleadservices.com`, `*.g.doubleclick.net`, `td.doubleclick.net`, `ad.doubleclick.net`, `www.google.com`, `www.google.com.ar`, `pagead2.googlesyndication.com` y `tagassistant.google.com` (modo vista previa de GTM).
 - **Categorías del blog**: documento `category` en Sanity y campo `categories` (referencias) en `post`. Cargadas: Trendy, IA, Marketing 101 y Paid Media. `/blog` tiene un filtro de pills con scroll horizontal (`BlogCategoryFilter`); la selección se guarda en `?categoria=<slug>` y el filtrado es del lado del cliente, así la página sigue estática con ISR.
 - **Emails con React Email**: templates en `emails/` con el layout `PerroLayout` (card con header y footer negros, cuerpo blanco, botón `primary-main`). El formulario de contacto manda un aviso interno (`ContactNotification`, con `replyTo` al contacto) y una confirmación automática al usuario (`ContactAutoReply`). Preview local con `pnpm email` (puerto 3001).
@@ -150,6 +152,9 @@
 - **La confirmación al usuario no repite su mensaje** — el form acepta cualquier email, así que repetir el texto permitiría usarlo para mandar spam a terceros. Solo usa el primer nombre (recortado a 40 caracteres).
 - **Filtro del blog del lado del cliente** — se eligió sobre `searchParams` para no volver dinámica `/blog`. El slug activo se lee de la URL al montar y se escribe con `history.replaceState`.
 - **Redirects de dominio fuera del código** — `perro.agency` → `www.perroagency.com` se resuelve en Vercel (Settings → Domains), no en `next.config.ts`.
+- **robots.txt como archivo estático** — se usa el archivo entregado por SEO tal cual (`public/robots.txt`, con comentarios) en vez de generarlo con `app/robots.ts`.
+- **Insignia de Google Partners servida por Google** — la imagen se carga desde `gstatic` y no se copia a `/public`, porque Google la renueva cada año.
+- **301 de `perroagency.com` → `www` en Cloudflare** — opción elegida del documento de SEO: una Redirect Rule cubre http y https en un solo salto y también `robots.txt`. Hacerlo en `next.config.ts` no sirve, porque Vercel redirige el dominio antes de llegar a Next.
 
 ---
 
@@ -271,7 +276,7 @@ components/
 │                                menú mobile full overlay con Framer Motion AnimatePresence, scroll behavior (pill flotante),
 │                                soporte logoHoverSrc para crossfade en hover.
 │                                Props: { logoSrc?, logoHoverSrc?, linkColor?, linkHoverColor?, buttonColorScheme? }
-│   ├── Footer.tsx             — Server Component. Sitemap, redes sociales, copyright, contacto. Renderiza `<FooterLogo />`
+│   ├── Footer.tsx             — Server Component. Sitemap, redes sociales, copyright, contacto e insignia de Google Partners. Renderiza `<FooterLogo />`
 │                                Props: { logoSrc? }
 │   └── FooterLogo.tsx         — "use client". Logo animado del Footer con framer-motion whileInView. Oculto en mobile
 │                                Props: { logoSrc? } (default: "/miscelaneous/perro-logo-cut-white.svg")
@@ -281,6 +286,8 @@ components/
 │   ├── Banner.tsx             — Reusable banner (NO "use client"). Props: { title, buttonText, buttonHref: Route, variant?: "dark" | "white" }
 │                                Renderiza: AnimateInView as="section" > div flex > h2 + Button variant="cta"
 │                                Estilos dinámicos según variant. Variant "white": bg-brand-white, text-brand-black, button dark
+│   ├── GooglePartnerBadge.tsx — Server Component. Props: { className? }. Link a la ficha de Google Partners con el SVG
+│   │                            oficial (next/image `unoptimized`, h-20). Se usa en Footer y `/performance-ads`.
 │   ├── Button.tsx             — "use client". Botón CTA reutilizable (Link de Next.js), 3 variantes: cta, primary, outline.
 │                                Arrow con animación diagonal en hover. Variante cta acepta prop `colorScheme` con 4 esquemas:
 │                                default (blanco), primary (púrpura), accent (verde lima), dark (negro).
@@ -703,7 +710,8 @@ brand: {
 - [ ] **Giroscopio: drag grande debería tomar el control y desactivar el giro automáticamente** — hoy, con el giro activo, el rango del sensor (~±100° de yaw) no permite ver el dorso de la card; hay que apagar el giro manualmente con el toggle y girar con drag libre. Ideal futuro: que un drag grande desactive el giro por sí solo.
 - [ ] **Giroscopio: calibración en físico pendiente** — los factores/signos del mapeo gamma→yaw y (beta−betaCenter)→pitch (`yawFactor`, `pitchFactor`, `betaCenter`, clamps) están puestos con defaults razonables pero requieren calibración probando en dispositivos reales. Además el permiso de iOS solo se pide vía gesto real: si no hay HTTPS o el permiso fue ignorado/denegado antes, hay que probar en pestaña privada o limpiando los datos del sitio.
 - [ ] **Texto de `/legal/terminos-y-condiciones`**: tiene el contenido de una Política de Privacidad. Lo tiene que redactar o revisar quien corresponda.
-- [ ] **`robots.txt` contradictorio en producción**: Cloudflare agrega reglas que bloquean bots de IA y `app/robots.ts` los permite. Decidir la política y ajustarla en el panel de Cloudflare.
+- [x] **`robots.txt` contradictorio en producción**: resuelto (2026-12-04). En Cloudflare se apagó "Bot Preference Sync" (AI Crawl Control → Preferences) y en "AI bot access" (Security → Settings → AI Crawler and Agent access policies) Search, Agents y Training quedaron en Allow. Verificado: sin `Disallow` ni `Content-Signal` y con sitemap. Si algún bot vuelve a aparecer bloqueado en AI Crawl Control → Security, revisar esas políticas.
+- [x] **301 de `perroagency.com` (sin www)**: resuelto (2026-12-04) con una Redirect Rule en Cloudflare (`non-www a www`, dinámica, 301, conserva query string). Verificado: http y https redirigen a www en un solo salto, incluido `/robots.txt`.
 - [ ] **Video del hero**: evaluar una versión más liviana (`star-animation-2.1.mp4` pesa 11,7 MB). La versión `2.0` era HEVC 10-bit, que Firefox no reproduce; falta confirmar el códec de la `2.1`.
 - [ ] **Alts a confirmar**: `logo-gtags` figura como "Google Merchant Center" y el cliente como "United Texperience".
 - [ ] **Lista de suscriptores**: crear el segmento en Resend y cargar `RESEND_SEGMENT_ID` en Vercel y `.env.local`. Todavía no hay formulario de suscripción en el sitio.
@@ -791,3 +799,6 @@ brand: {
 | **2026-11-22** | **CSP ampliada para Google Ads, GA4 y GTM** en `next.config.ts` (incluye `analytics.google.com`, que bloqueaba hits de GA4). |
 | **2026-11-24** | **Categorías del blog**: schema `category`, campo `categories` en `post`, 4 categorías cargadas y filtro en `/blog`. |
 | **2026-11-24** | **Emails con React Email**: aviso interno y confirmación automática del formulario, templates de newsletter, blogpost y case study, schema `newsletter` y acción "Preparar email" que crea broadcasts en borrador en Resend. |
+| **2026-12-04** | **Insignia de Google Partners** en el Footer y en `/performance-ads`; `www.gstatic.com` agregado a `img-src`. |
+| **2026-12-04** | **robots.txt estático** (`public/robots.txt`) reemplaza a `app/robots.ts`. Pendientes en Cloudflare: apagar el bloque "Managed content" y crear el 301 de `perroagency.com` a `www`. |
+| **2026-12-04** | **Cloudflare ajustado**: Bot Preference Sync apagado, políticas de AI bot access en Allow y Redirect Rule 301 de `perroagency.com` a `www`. Robots y redirect verificados en producción. |

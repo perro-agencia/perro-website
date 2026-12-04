@@ -72,7 +72,7 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://*.sanity.io https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://tagassistant.google.com",
               "style-src 'self' 'unsafe-inline' https://vercel.live",
-              "img-src 'self' data: blob: https://cdn.sanity.io https://vercel.live https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://td.doubleclick.net https://www.google.com https://www.google.com.ar https://tagassistant.google.com",
+              "img-src 'self' data: blob: https://cdn.sanity.io https://vercel.live https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://td.doubleclick.net https://www.google.com https://www.google.com.ar https://tagassistant.google.com https://www.gstatic.com",
               "font-src 'self' data:",
               "connect-src 'self' https://*.sanity.io https://vercel.live https://sanity.apicdn.io https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://www.google.com.ar https://www.googleadservices.com https://pagead2.googlesyndication.com",
               "frame-src 'self' https://*.sanity.io https://vercel.live https://td.doubleclick.net https://www.googletagmanager.com https://tagassistant.google.com",
