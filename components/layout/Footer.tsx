@@ -1,6 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { FooterLogo } from "./FooterLogo"
+import { GooglePartnerBadge } from "@/components/ui/GooglePartnerBadge"
 
 const sitemapLinks = [
   { href: "/servicios", label: "Servicios" },
@@ -49,6 +50,7 @@ export function Footer({ logoSrc }: FooterProps) {
                   +541124058394
                 </a>
               </div>
+              <GooglePartnerBadge className="mt-4" />
             </div>
 
             <div className="flex flex-row items-start justify-between gap-8 md:flex-1 md:justify-end md:gap-24">
